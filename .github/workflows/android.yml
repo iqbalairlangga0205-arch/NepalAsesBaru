@@ -1,4 +1,5 @@
 
+
 name: Build NepalAsses APK
 
 on:
@@ -19,8 +20,38 @@ jobs:
           java-version: '17'
 
       - name: Extract source
+        run: unzip NepalAssesBaru_Source.zip -d extracted
+
+      - name: Configure Java and Kotlin
         run: |
-          unzip NepalAssesBaru_Source.zip -d extracted
+          cat > extracted/NepalAssesBaru/app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "id.nepalasses.wrapper"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "id.nepalasses.wrapper"
+                  minSdk = 23
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,3 +68,4 @@ jobs:
           name: NepalAssesBaru-debug-apk
           path: extracted/NepalAssesBaru/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
